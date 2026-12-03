@@ -2,8 +2,8 @@ const CONFIG = {
   rpc: "https://rpc.onyx.testnets.gno.land",
   indexer: "https://indexer.onyx.testnets.gno.land/graphql/query",
   chainId: "onyx-1",
-  pkgPath: "gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v2",
-  gnowebBase: "https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v2",
+  pkgPath: "gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v3",
+  gnowebBase: "https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v3",
   gnoscanAccount: "https://gnoscan.io/account/",
   gnoscanTx: "https://gnoscan.io/transactions/details?txhash=",
 };
@@ -484,7 +484,7 @@ function renderBounties() {
         <div class="bounty-meta">
           <span>Submissions: <strong>${b.submissionCount}</strong></span>
           <span>Posted by <a href="javascript:void(0)" onclick="inspectAddress('${escHtml(b.creator)}')">${shortAddr(b.creator)}</a></span>
-          <span>Block #${b.createdBlock}</span>
+          <span>Block #${b.createdBlock}${b.deadlineBlock ? ` • Expires #${b.deadlineBlock}` : ""}</span>
         </div>
 
         <div class="bounty-actions">
@@ -552,7 +552,7 @@ function renderRegistry() {
 function renderLeaderboard() {
   const tbody = document.getElementById("leaderboardTbody");
   if (!STATE.analysts.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="empty">No analysts ranked yet. Register a label or solve a bounty to appear here!</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">No analysts ranked yet. Register a label or solve a bounty to appear here!</td></tr>`;
     return;
   }
   const tierColors = {
@@ -568,6 +568,7 @@ function renderLeaderboard() {
         <td class="mono" style="font-weight:700">#${i + 1}</td>
         <td>${addressChip(a.address, true)}</td>
         <td><span class="badge" style="color:${tc};background:${tc}20;border-color:${tc}55">${escHtml(a.rank)}</span></td>
+        <td class="mono" style="font-weight:700;color:${tc}">${a.voteWeight || 1}x</td>
         <td class="mono" style="font-weight:800;color:var(--cyan)">${a.points}</td>
         <td>${a.labelsCreated}</td>
         <td>${a.endorsementsReceived}</td>
@@ -714,7 +715,7 @@ async function inspectAddress(addr) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       ${ent ? `${statusBadge(ent.status)} ${categoryBadge(ent.category)}` : statusBadge("Neutral")}
       <span class="badge" style="color:var(--cyan);background:#38bdf818;border-color:#38bdf844" id="modalBalBadge">Balance: loading...</span>
-      ${analyst ? `<span class="badge" style="color:var(--violet);background:#a78bfa20;border-color:#a78bfa55">${escHtml(analyst.rank)} (${analyst.points} pts)</span>` : ""}
+      ${analyst ? `<span class="badge" style="color:var(--violet);background:#a78bfa20;border-color:#a78bfa55">${escHtml(analyst.rank)} (${analyst.points} pts • ${analyst.voteWeight || 1}x vote)</span>` : ""}
     </div>
 
     ${
@@ -722,7 +723,7 @@ async function inspectAddress(addr) {
         ? `<div class="panel" style="padding:12px 14px;margin-bottom:14px">
             <div style="font-size:0.88rem;margin-bottom:8px">${escHtml(ent.note || "No author note.")}</div>
             <div class="muted" style="font-size:0.78rem">
-              Trust Score: <strong>${ent.trustScore}</strong> • Endorsements: <strong>${ent.endorsements}</strong> • Flags: <strong>${ent.flags}</strong> • Block #${ent.blockHeight}
+              Trust Score: <strong>${ent.trustScore}</strong> • Endorsements: <strong>${ent.endorsements}</strong>${ent.weightedEndorsements != null ? ` (${ent.weightedEndorsements}w)` : ""} • Flags: <strong>${ent.flags}</strong>${ent.weightedFlags != null ? ` (${ent.weightedFlags}w)` : ""} • Block #${ent.blockHeight}
             </div>
           </div>`
         : `<p class="muted" style="font-size:0.88rem">This address has not been identified in Sightline yet. You can label it directly or post a <span class="mono">ugnot</span> investigation bounty.</p>`
@@ -747,6 +748,7 @@ async function inspectAddress(addr) {
       }
       <button class="btn btn-sm btn-amber" onclick="openPostBountyModal('${escHtml(clean)}')">🎯 Post Bounty</button>
       <button class="btn btn-sm" onclick="copyText('${escHtml(clean)}','Address copied!')">Copy</button>
+      <button class="btn btn-sm" onclick="copyShareLink('${escHtml(clean)}')">Share Link</button>
       <a class="btn btn-sm" href="${CONFIG.gnowebBase}:${encodeURIComponent(clean)}" target="_blank" rel="noopener">gnoweb ↗</a>
       <a class="btn btn-sm" href="${CONFIG.gnoscanAccount}${encodeURIComponent(clean)}?chainId=onyx-1" target="_blank" rel="noopener">Gnoscan ↗</a>
     </div>
@@ -815,6 +817,10 @@ function openPostBountyModal(prefillAddr = "") {
       <input class="form-control" id="btyGnot" type="number" step="0.1" min="0.1" value="1" />
     </div>
     <div class="form-group">
+      <label>Expiry Duration in Blocks (0 = default 100,000 blocks)</label>
+      <input class="form-control mono" id="btyDuration" type="number" min="0" max="5000000" value="100000" />
+    </div>
+    <div class="form-group">
       <label>Investigation Prompt (what should analysts find?)</label>
       <textarea class="form-control" id="btyPrompt" placeholder="e.g. Identify the operator, funding source, or linked realms behind this address"></textarea>
     </div>
@@ -832,8 +838,10 @@ function submitPostBountyForm(copyOnly) {
   if (!target.startsWith("g1") || !prompt || gnot < 0.1) {
     return showToast("Enter valid address, prompt, and >= 0.1 GNOT");
   }
+  const durRaw = parseInt(document.getElementById("btyDuration")?.value || "100000", 10);
+  const duration = Number.isFinite(durRaw) && durRaw >= 0 ? String(durRaw) : "100000";
   const ugnot = `${Math.round(gnot * 1e6)}ugnot`;
-  const args = [target, prompt];
+  const args = [target, prompt, duration];
   if (copyOnly) copyText(buildGnokeyCmd("PostBounty", args, ugnot), "Copied PostBounty CLI!");
   else executeContract("PostBounty", args, ugnot);
 }
@@ -996,7 +1004,42 @@ document.getElementById("modalBackdrop").addEventListener("click", (e) => {
   if (e.target.id === "modalBackdrop") closeModal();
 });
 
-refreshAll();
+function copyShareLink(addr) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("addr", addr);
+  copyText(url.toString(), "Copied direct profile link!");
+}
+
+function exportRegistry(format) {
+  const rows = STATE.labels.filter((e) => !STATE.catFilter || e.category === STATE.catFilter);
+  if (!rows.length) return showToast("No registry entries to export");
+  let content = "";
+  let mime = "application/json;charset=utf-8";
+  let ext = "json";
+  if (format === "csv") {
+    const header = ["address", "name", "category", "trustScore", "status", "endorsements", "weightedEndorsements", "flags", "weightedFlags", "noteCount", "blockHeight", "author", "note"];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    content = [header.join(","), ...rows.map((r) => header.map((k) => esc(r[k])).join(","))].join("\n");
+    mime = "text/csv;charset=utf-8";
+    ext = "csv";
+  } else {
+    content = JSON.stringify({ protocol: CONFIG.pkgPath, chainId: CONFIG.chainId, exportedAt: new Date().toISOString(), count: rows.length, entities: rows }, null, 2);
+  }
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `sightline-v3-registry.${ext}`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`Exported ${rows.length} entries as ${ext.toUpperCase()}`);
+}
+
+Promise.resolve(refreshAll()).then(() => {
+  const initialAddr = new URLSearchParams(window.location.search).get("addr");
+  if (initialAddr && initialAddr.startsWith("g1")) {
+    inspectAddress(initialAddr.trim());
+  }
+});
 setInterval(() => {
   if (STATE.autoRefresh) refreshAll();
 }, 12000);

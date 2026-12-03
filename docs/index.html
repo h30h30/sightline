@@ -297,7 +297,7 @@
     <section class="hero">
       <div>
         <h1>On-Chain Address Intelligence &amp; Bounty Exchange</h1>
-        <p>Live transaction radar, crowd-funded <span class="mono">ugnot</span> investigation bounties, and composable trust scoring powered directly by <a href="https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v2" target="_blank" rel="noopener">r/sightline_v2</a> on Gno.land.</p>
+        <p>Live transaction radar, crowd-funded <span class="mono">ugnot</span> investigation bounties, and composable trust scoring powered directly by <a href="https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v3" target="_blank" rel="noopener">r/sightline_v3</a> on Gno.land.</p>
       </div>
       <div class="hero-actions">
         <button class="btn btn-amber" id="openPostBountyBtn">+ Post Bounty</button>
@@ -379,7 +379,7 @@
           <div class="panel">
             <div class="panel-header">
               <div class="panel-title">Recent Sightline Activity</div>
-              <a href="https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v2" target="_blank" rel="noopener" style="font-size:0.78rem">Open gnoweb ↗</a>
+              <a href="https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v3" target="_blank" rel="noopener" style="font-size:0.78rem">Open gnoweb ↗</a>
             </div>
             <div class="panel-body" id="activityFeedBox">
               <div class="empty">Loading realm activity...</div>
@@ -414,6 +414,8 @@
               <option value="flagged">Sort: Most Flagged</option>
               <option value="latest">Sort: Latest</option>
             </select>
+            <button class="btn btn-sm" onclick="exportRegistry('json')">Export JSON</button>
+            <button class="btn btn-sm" onclick="exportRegistry('csv')">Export CSV</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -441,7 +443,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Top On-Chain Intel Analysts</div>
-          <span class="muted" style="font-size:0.8rem">Scoring: +10 Label • +5 Endorsement • +3 Intel Note • +25 Bounty Win</span>
+          <span class="muted" style="font-size:0.8rem">Scoring: +10 Label • +5 Endorsement • +3 Note • +25 Bounty | Vote Power: 1x–4x by Tier</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -450,6 +452,7 @@
                 <th>Rank</th>
                 <th>Analyst</th>
                 <th>Tier</th>
+                <th>Vote Power</th>
                 <th>Points</th>
                 <th>Labels</th>
                 <th>Endorsements</th>
@@ -459,7 +462,7 @@
               </tr>
             </thead>
             <tbody id="leaderboardTbody">
-              <tr><td colspan="9" class="empty">Loading leaderboard...</td></tr>
+              <tr><td colspan="10" class="empty">Loading leaderboard...</td></tr>
             </tbody>
           </table>
         </div>
