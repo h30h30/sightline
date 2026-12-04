@@ -1,0 +1,6 @@
+gno = "0.9"
+use = [
+  "./gno/p/svgkit",
+  "./gno/r/sightline_v3",
+  "./gno/r/sightline_guard_demo",
+]
