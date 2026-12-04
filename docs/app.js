@@ -989,7 +989,42 @@ document.getElementById("searchForm").addEventListener("submit", (e) => {
   else showToast("No matching label found — paste a full g1... address to inspect");
 });
 
-document.getElementById("walletBtn").addEventListener("click", connectWallet);
+const _walletBtnEl = document.getElementById("walletBtn");
+const _walletBtnInitHtml = _walletBtnEl.innerHTML;
+const _walletBtnInitClass = _walletBtnEl.className;
+
+function disconnectWallet() {
+  STATE.walletAddr = "";
+  _walletBtnEl.innerHTML = _walletBtnInitHtml;
+  _walletBtnEl.className = _walletBtnInitClass;
+  closeModal();
+  renderBounties();
+  showToast("Wallet disconnected");
+}
+
+function openWalletModal() {
+  const addr = STATE.walletAddr;
+  openModal(`
+    <div class="modal-header">
+      <h2>Connected Wallet</h2>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="panel" style="padding:12px 14px;margin-bottom:14px">
+      <div class="muted" style="font-size:0.78rem;margin-bottom:6px">Adena Wallet • ${escHtml(CONFIG.chainId)}</div>
+      <div class="mono" style="font-size:0.86rem;word-break:break-all">${escHtml(addr)}</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm btn-primary" onclick="inspectAddress('${escHtml(addr)}')">Inspect Profile</button>
+      <button class="btn btn-sm" onclick="copyText('${escHtml(addr)}','Address copied!')">Copy Address</button>
+      <button class="btn btn-sm btn-rose" onclick="disconnectWallet()">Disconnect</button>
+    </div>
+  `);
+}
+
+_walletBtnEl.addEventListener("click", () => {
+  if (STATE.walletAddr) openWalletModal();
+  else connectWallet();
+});
 document.getElementById("openPostBountyBtn").addEventListener("click", () => openPostBountyModal());
 document.getElementById("openRegisterBtn").addEventListener("click", () => openRegisterModal());
 document.getElementById("refreshAllBtn").addEventListener("click", () => {
