@@ -12,7 +12,7 @@ On a blockchain, every wallet, validator, DAO, and scammer looks like a random s
 - **Direct Risk Profile Deep Link (`test1`):** https://h30h30.github.io/sightline/?addr=g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5
 - **Sightline v3 Realm (`gnoweb`):** https://onyx.testnets.gno.land/r/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/sightline_v3
 - **On-Chain SVG Library (`svgkit`):** `gno.land/p/g12848hvh262qgmqtq9jp2sx3e82k2za4hzfpm48/svgkit`
-- **Demo Video:** _Link to be added before final submission_
+- **Demo Video:** https://youtu.be/WP7_OaMezFM
 
 ---
 
