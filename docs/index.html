@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sightline — On-Chain Intel & Bounty Exchange for Gno.land</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <style>
     :root {
       --bg: #060a13;
@@ -268,12 +269,23 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-          <rect width="32" height="32" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
-          <circle cx="16" cy="16" r="10" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 3"/>
-          <circle cx="16" cy="16" r="5" stroke="#34d399" stroke-width="1.6"/>
-          <circle cx="16" cy="16" r="2" fill="#38bdf8"/>
-          <path d="M16 16L23 9" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+        <svg width="30" height="30" viewBox="0 0 120 120" fill="none" aria-label="Sightline Logo">
+          <defs>
+            <linearGradient id="slGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="slFill" x1="22" y1="60" x2="98" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.22"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="46" stroke="url(#slGrad)" stroke-width="2.5" stroke-dasharray="18 8" opacity="0.6"/>
+          <path d="M60 6V18M60 102V114M6 60H18M102 60H114" stroke="url(#slGrad)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M22 60Q60 24 98 60Q60 96 22 60Z" fill="url(#slFill)" stroke="url(#slGrad)" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="60" cy="60" r="14" fill="#07051a" stroke="#22d3ee" stroke-width="4"/>
+          <circle cx="60" cy="60" r="6" fill="#a78bfa"/>
+          <circle cx="64" cy="56" r="2.2" fill="#ffffff" opacity="0.9"/>
         </svg>
         Sightline
         <span class="brand-tag">Onyx Live</span>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="slGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="slFill" x1="22" y1="60" x2="98" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="#07051a"/>
+  <circle cx="60" cy="60" r="46" stroke="url(#slGrad)" stroke-width="2.5" stroke-dasharray="18 8" opacity="0.55"/>
+  <path d="M60 6V18M60 102V114M6 60H18M102 60H114" stroke="url(#slGrad)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M22 60Q60 24 98 60Q60 96 22 60Z" fill="url(#slFill)" stroke="url(#slGrad)" stroke-width="4.5" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="14" fill="#07051a" stroke="#22d3ee" stroke-width="3.5"/>
+  <circle cx="60" cy="60" r="6" fill="#a78bfa"/>
+  <circle cx="64" cy="56" r="2.2" fill="#ffffff" opacity="0.9"/>
+</svg>
