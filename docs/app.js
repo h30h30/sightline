@@ -498,6 +498,11 @@ function renderBounties() {
               ? `<button class="btn btn-sm btn-emerald" onclick="openApproveBountyModal(${b.id})">${isCreator ? "Approve Winner" : "Approve (Creator)"}</button>`
               : ""
           }
+          ${
+            b.status === "Open" && isCreator
+              ? `<button class="btn btn-sm" style="color:#f87171;border-color:#f8717144" onclick="openCancelBountyModal(${b.id})">Cancel &amp; Refund</button>`
+              : ""
+          }
           <a class="btn btn-sm" href="${CONFIG.gnowebBase}:bounty/${b.id}" target="_blank" rel="noopener">Case File ↗</a>
         </div>
       </div>`;
@@ -908,6 +913,33 @@ function submitApproveForm(bountyId, copyOnly) {
   const args = [String(bountyId), subId];
   if (copyOnly) copyText(buildGnokeyCmd("ApproveBounty", args), "Copied ApproveBounty CLI!");
   else executeContract("ApproveBounty", args);
+}
+
+function openCancelBountyModal(bountyId) {
+  const b = STATE.bounties.find((x) => x.id === bountyId);
+  const amountLabel = b ? formatGnot(b.amountUgnot) : "the escrowed GNOT";
+  const hasSubs = b && b.submissionCount > 0;
+  const deadlineNote = hasSubs
+    ? `<p style="color:#fbbf24;font-size:0.84rem">This case already has ${b.submissionCount} submission(s). On-chain cancellation is only permitted after deadline block #${b.deadlineBlock}.</p>`
+    : `<p class="muted" style="font-size:0.85rem">This case has no submissions yet. Cancelling will close Case #${bountyId} and refund <strong>${amountLabel}</strong> directly back to the creator wallet.</p>`;
+
+  openModal(`
+    <div class="modal-header">
+      <h2>Cancel &amp; Refund — Case #${bountyId}</h2>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    ${deadlineNote}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" style="color:#f87171;border-color:#f8717166" onclick="submitCancelForm(${bountyId}, false)">Cancel &amp; Refund via Adena</button>
+      <button class="btn" onclick="submitCancelForm(${bountyId}, true)">Copy gnokey CLI</button>
+    </div>
+  `);
+}
+
+function submitCancelForm(bountyId, copyOnly) {
+  const args = [String(bountyId)];
+  if (copyOnly) copyText(buildGnokeyCmd("CancelBounty", args), "Copied CancelBounty CLI!");
+  else executeContract("CancelBounty", args);
 }
 
 function openNoteModal(target) {
